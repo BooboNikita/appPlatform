@@ -23,6 +23,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -44,6 +48,9 @@ public class DynamicConfigServiceImpl implements DynamicConfigService {
 
     private static final String LIST_TYPE_WHITE = "WHITE";
     private static final String LIST_TYPE_BLACK = "BLACK";
+
+    private static final String POPUP_DOMAIN = "popup";
+    private static final String POPUP_KEY_STARTUP = "startup";
 
     @Autowired
     private DynamicConfigMapper dynamicConfigMapper;
@@ -631,6 +638,10 @@ public class DynamicConfigServiceImpl implements DynamicConfigService {
                 continue;
             }
             Object value = parseItemValue(item);
+            if (filterForRelease && POPUP_DOMAIN.equals(item.getDomain())
+                    && POPUP_KEY_STARTUP.equals(item.getItemKey())) {
+                value = filterStartupPopups(value);
+            }
             configMap.computeIfAbsent(item.getDomain(), k -> new LinkedHashMap<>()).put(item.getItemKey(), value);
         }
 
@@ -661,6 +672,68 @@ public class DynamicConfigServiceImpl implements DynamicConfigService {
     private Object parseItemValue(DynamicConfigItem item) {
         Object v = JsonUtil.toObject(item.getItemValue(), Object.class);
         return v != null ? v : item.getItemValue();
+    }
+
+    private Object filterStartupPopups(Object value) {
+        if (!(value instanceof List<?> list)) {
+            return value;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        List<Object> result = new ArrayList<>();
+        for (Object entry : list) {
+            if (!(entry instanceof Map<?, ?> map)) {
+                continue;
+            }
+            if ("0".equals(textOrNull(map.get("enabled")))) {
+                continue;
+            }
+            if (!isPopupTimeReached(map.get("startTime"), now)
+                    || !isPopupTimeNotPassed(map.get("endTime"), now)) {
+                continue;
+            }
+            result.add(entry);
+        }
+        return result;
+    }
+
+    private String textOrNull(Object raw) {
+        if (raw == null) {
+            return null;
+        }
+        String text = raw.toString().trim();
+        return text.isEmpty() ? null : text;
+    }
+
+    private boolean isPopupTimeReached(Object raw, LocalDateTime now) {
+        String text = textOrNull(raw);
+        if (text == null) {
+            return true;
+        }
+        LocalDateTime time = parsePopupTime(text, false);
+        return time == null || !now.isBefore(time);
+    }
+
+    private boolean isPopupTimeNotPassed(Object raw, LocalDateTime now) {
+        String text = textOrNull(raw);
+        if (text == null) {
+            return true;
+        }
+        LocalDateTime time = parsePopupTime(text, true);
+        return time == null || !now.isAfter(time);
+    }
+
+    private LocalDateTime parsePopupTime(String text, boolean endOfDayForDateOnly) {
+        try {
+            return LocalDateTime.parse(text, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        } catch (Exception ignore) {
+        }
+        try {
+            LocalDate date = LocalDate.parse(text);
+            return endOfDayForDateOnly ? date.atTime(LocalTime.MAX) : date.atStartOfDay();
+        } catch (Exception e) {
+            log.warn("启动弹窗时间格式无法解析，按不限制处理: {}", text);
+            return null;
+        }
     }
 
     // ==================== 整包历史快照 ====================

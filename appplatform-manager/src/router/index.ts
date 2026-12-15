@@ -38,6 +38,12 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: "商店链接", icon: "Link" },
       },
       {
+        path: "/app/popup",
+        name: "AppPopup",
+        component: () => import("@/views/app-popup/List.vue"),
+        meta: { title: "启动弹窗", icon: "ChatDotRound" },
+      },
+      {
         path: "/app/tracking",
         name: "Tracking",
         component: () => import("@/views/app/Tracking.vue"),

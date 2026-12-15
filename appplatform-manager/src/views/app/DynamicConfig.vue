@@ -318,7 +318,9 @@ const fetchList = async () => {
       domain: filters.domain || undefined,
       keyword: filters.keyword || undefined,
     });
-    itemList.value = res?.data || [];
+    itemList.value = (res?.data || []).filter(
+      (item: DynamicConfigItem) => item.domain !== "popup",
+    );
   } finally {
     loading.value = false;
   }
@@ -422,7 +424,7 @@ const openAddItem = async () => {
       new Set<string>(
         ((itemRes?.data || []) as DynamicConfigItem[]).map((i) => i.domain),
       ),
-    );
+    ).filter((d) => d !== "popup");
   } catch {
     configOptions.value = [];
     domainOptions.value = [];
