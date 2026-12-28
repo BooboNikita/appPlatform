@@ -67,6 +67,7 @@ public interface AppEventMapper {
         "<where>",
         "   <if test='userId != null and userId != \"\"'> AND user_id LIKE CONCAT('%', #{userId}, '%') </if>",
         "   <if test='userName != null and userName != \"\"'> AND user_name LIKE CONCAT('%', #{userName}, '%') </if>",
+        "   <if test='userNames != null and userNames.size() > 0'> AND user_name IN <foreach collection='userNames' item='un' open='(' separator=',' close=')'>#{un}</foreach> </if>",
         "   <if test='eventId != null and eventId != \"\"'> AND event_id LIKE CONCAT('%', #{eventId}, '%') </if>",
         "   <if test='pageUrl != null and pageUrl != \"\"'> AND page_url LIKE CONCAT('%', #{pageUrl}, '%') </if>",
         "   <if test='eventType != null and eventType != \"\"'> AND event_type = #{eventType} </if>",
@@ -113,6 +114,7 @@ public interface AppEventMapper {
     List<AppEvent> selectRecentEventsWithFilters(
             @Param("userId") String userId,
             @Param("userName") String userName,
+            @Param("userNames") List<String> userNames,
             @Param("eventId") String eventId,
             @Param("pageUrl") String pageUrl,
             @Param("eventType") String eventType,

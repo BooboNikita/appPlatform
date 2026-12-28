@@ -74,14 +74,15 @@ public class AppEventServiceImpl implements AppEventService {
             String userId, String userName, String nickname, String eventId, String pageUrl, String eventType,
             String filterKey, String filterValue) {
         
-        // 如果提供了 nickname，先转换为 username
+        // 如果提供了 nickname，先转换为 username 列表（模糊匹配可能命中多个用户）
         String actualUserName = userName;
+        List<String> matchedUserNames = null;
         if (nickname != null && !nickname.trim().isEmpty() && (userName == null || userName.trim().isEmpty())) {
             try {
-                String usernameFromNickname = userSecondaryMapper.findUsernameByNickname(nickname.trim());
-                if (usernameFromNickname != null && !usernameFromNickname.trim().isEmpty()) {
+                List<String> usernames = userSecondaryMapper.findUsernamesByNickname(nickname.trim());
+                if (usernames != null && !usernames.isEmpty()) {
                     // 只有在没有提供 userName 时才使用 nickname 转换的结果
-                    actualUserName = usernameFromNickname;
+                    matchedUserNames = usernames;
                 }
             } catch (Exception e) {
                 System.err.println("根据昵称查找用户名失败: " + e.getMessage());
@@ -93,11 +94,11 @@ public class AppEventServiceImpl implements AppEventService {
         PageHelper.startPage(pageNum, pageSize);
         List<AppEvent> events;
         
-        if (userId != null || actualUserName != null || eventId != null || pageUrl != null || eventType != null || 
+        if (userId != null || actualUserName != null || matchedUserNames != null || eventId != null || pageUrl != null || eventType != null || 
             (filterKey != null && filterValue != null)) {
             // 使用带过滤条件的查询
             events = appEventMapper.selectRecentEventsWithFilters(
-                userId, actualUserName, eventId, pageUrl, eventType, filterKey, filterValue);
+                userId, actualUserName, matchedUserNames, eventId, pageUrl, eventType, filterKey, filterValue);
         } else {
             // 使用普通查询
             events = appEventMapper.selectRecentEvents();

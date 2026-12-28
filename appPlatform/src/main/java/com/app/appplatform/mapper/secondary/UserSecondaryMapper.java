@@ -23,13 +23,13 @@ public interface UserSecondaryMapper {
     String findNicknameByUsername(@Param("username") String username);
 
     /**
-     * 根据昵称查询用户名
+     * 根据昵称模糊查询用户名列表
      * 
-     * @param nickname 用户昵称
-     * @return 用户名，如果不存在返回 null
+     * @param nickname 用户昵称（模糊匹配）
+     * @return 匹配的用户名列表，如果不存在返回空列表
      */
-    @Select("SELECT login_name FROM ei_user WHERE nick_name = #{nickname} LIMIT 1")
-    String findUsernameByNickname(@Param("nickname") String nickname);
+    @Select("SELECT login_name FROM ei_user WHERE nick_name LIKE CONCAT('%', #{nickname}, '%')")
+    List<String> findUsernamesByNickname(@Param("nickname") String nickname);
 
     /**
      * 根据用户名查询用户信息（可扩展其他字段）
