@@ -79,30 +79,22 @@ public class AppEventServiceImpl implements AppEventService {
         List<String> matchedUserNames = null;
         if (nickname != null && !nickname.trim().isEmpty() && (userName == null || userName.trim().isEmpty())) {
             try {
-                List<String> usernames = userSecondaryMapper.findUsernamesByNickname(nickname.trim());
-                if (usernames != null && !usernames.isEmpty()) {
-                    // 只有在没有提供 userName 时才使用 nickname 转换的结果
-                    matchedUserNames = usernames;
-                }
+                // 只有在没有提供 userName 时才使用 nickname 转换的结果
+                matchedUserNames = userSecondaryMapper.findUsernamesByNickname(nickname.trim());
             } catch (Exception e) {
                 System.err.println("根据昵称查找用户名失败: " + e.getMessage());
-                // 如果查找失败，继续使用原始的 userName
+            }
+            // 匹配不到或查询失败时都置为空列表，SQL 附加 AND 1 = 0 返回空结果
+            if (matchedUserNames == null) {
+                matchedUserNames = new ArrayList<>();
             }
         }
         
-        // 使用PageHelper进行分页
+        // 使用PageHelper进行分页；动态 SQL 在无条件时等价于普通查询，
+        // matchedUserNames 为空列表时 SQL 附加 AND 1 = 0 返回空结果
         PageHelper.startPage(pageNum, pageSize);
-        List<AppEvent> events;
-        
-        if (userId != null || actualUserName != null || matchedUserNames != null || eventId != null || pageUrl != null || eventType != null || 
-            (filterKey != null && filterValue != null)) {
-            // 使用带过滤条件的查询
-            events = appEventMapper.selectRecentEventsWithFilters(
-                userId, actualUserName, matchedUserNames, eventId, pageUrl, eventType, filterKey, filterValue);
-        } else {
-            // 使用普通查询
-            events = appEventMapper.selectRecentEvents();
-        }
+        List<AppEvent> events = appEventMapper.selectRecentEventsWithFilters(
+            userId, actualUserName, matchedUserNames, eventId, pageUrl, eventType, filterKey, filterValue);
         
         // 为事件列表批量查询并添加用户昵称
         enrichEventsWithUserNicknames(events);
