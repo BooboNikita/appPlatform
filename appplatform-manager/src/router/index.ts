@@ -50,6 +50,12 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: "埋点数据", icon: "DataAnalysis" },
       },
       {
+        path: "/app/perf-monitor",
+        name: "AppPerfMonitor",
+        component: () => import("@/views/app/PerfMonitor.vue"),
+        meta: { title: "启动与页面性能", icon: "Odometer" },
+      },
+      {
         path: "/app/dynamic-config",
         name: "DynamicConfig",
         component: () => import("@/views/app/DynamicConfig.vue"),
