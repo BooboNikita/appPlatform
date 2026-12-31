@@ -338,7 +338,7 @@ public class PerfTrackService {
         out.setPageCode(in.getPageCode().trim());
         out.setPageName(clean(in.getPageName(), 128));
         out.setPageType(defaultStr(clean(in.getPageType(), 16), "native"));
-        out.setBizKey(clean(in.getBizKey(), 128));
+        out.setBizKey(clean(in.getBizKey(), 512));
         out.setPageTitle(clean(in.getPageTitle(), 128));
         out.setReferrerCode(clean(in.getReferrerCode(), 64));
         out.setLoadScene(defaultStr(clean(in.getLoadScene(), 16), "initial"));

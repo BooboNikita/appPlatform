@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS app_perf_page_load (
     page_code         VARCHAR(64)  NOT NULL COMMENT '稳定页面编码，如 TAB_HOME',
     page_name         VARCHAR(128) NULL COMMENT '页面名称快照，便于展示',
     page_type         VARCHAR(16)  NOT NULL DEFAULT 'native' COMMENT 'native/tab/webview',
-    biz_key           VARCHAR(128) NULL COMMENT '子Tab/栏目/菜单编码或脱敏host+path',
+    biz_key           VARCHAR(512) NULL COMMENT '子Tab/栏目编码或WebView去除token/mToken后的URL',
     page_title        VARCHAR(128) NULL COMMENT '页面标题（如WebView标题）',
     referrer_code     VARCHAR(64)  NULL COMMENT '来源页面编码',
     load_scene        VARCHAR(16)  NOT NULL DEFAULT 'initial' COMMENT 'initial/revisit/tab_switch',
